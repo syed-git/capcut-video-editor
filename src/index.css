@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+:root {
+  --bg-app: #0e0e11;
+  --bg-panel: #16161b;
+  --bg-elevated: #1e1e26;
+  --bg-hover: #282833;
+  --border-subtle: #272732;
+  --accent: #00e5d4;
+  --accent-hover: #22f3e3;
+  --text-primary: #ececf1;
+  --text-secondary: #9898a8;
+  --text-muted: #656578;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  user-select: none;
+}
+
+/* Custom sleek dark scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #121217;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2f2f3d;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #44445a;
+}
+
+/* Custom range sliders (CapCut style) */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: #2e2e3c;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #00e5d4;
+  margin-top: -4.5px;
+  border: 2px solid #0e0e11;
+  box-shadow: 0 0 0 1px rgba(0, 229, 212, 0.35);
+  transition: transform 0.1s ease;
+}
+
+input[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+  background: #33fff0;
+}
+
+.font-mono-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
