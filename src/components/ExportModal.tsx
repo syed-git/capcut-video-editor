@@ -8,6 +8,7 @@ import {
   AlertCircle,
   Music,
   Image as ImageIcon,
+  Share2,
 } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
 import { ExportOptions } from '../types/editor';
@@ -331,13 +332,35 @@ export const ExportModal: React.FC = () => {
                     Exported {result.fileName} ({formatBytes(result.sizeBytes)})
                   </span>
                 </div>
-                <button
-                  onClick={() => triggerDownload(result.blob, result.fileName)}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-[#09090b] text-xs font-bold transition cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  Download Again
-                </button>
+                <div className="flex items-center gap-1.5">
+                  {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+                    <button
+                      onClick={async () => {
+                        try {
+                          const file = new File([result.blob], result.fileName, { type: result.mimeType });
+                          if (navigator.canShare?.({ files: [file] })) {
+                            await navigator.share({ files: [file], title: result.fileName });
+                          } else {
+                            triggerDownload(result.blob, result.fileName);
+                          }
+                        } catch {
+                          // user cancelled share sheet
+                        }
+                      }}
+                      className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#00e5d4] hover:bg-[#2cf5e6] text-[#09090b] text-xs font-bold transition cursor-pointer"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      Save to Photos
+                    </button>
+                  )}
+                  <button
+                    onClick={() => triggerDownload(result.blob, result.fileName)}
+                    className="flex items-center gap-1.5 px-3 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-[#09090b] text-xs font-bold transition cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Download
+                  </button>
+                </div>
               </div>
               {previewUrl && result.mimeType.startsWith('video/') && (
                 <video

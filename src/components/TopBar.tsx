@@ -10,6 +10,7 @@ import {
   Scissors,
   Ratio,
   Check,
+  Smartphone,
 } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
 import { AspectRatio } from '../types/editor';
@@ -17,7 +18,11 @@ import { triggerDownload } from '../engine/exporter';
 
 const RATIOS: AspectRatio[] = ['16:9', '9:16', '1:1', '4:5', '21:9', '4:3'];
 
-export const TopBar: React.FC = () => {
+interface TopBarProps {
+  onSwitchMobile?: () => void;
+}
+
+export const TopBar: React.FC<TopBarProps> = ({ onSwitchMobile }) => {
   const {
     project,
     setProject,
@@ -161,8 +166,18 @@ export const TopBar: React.FC = () => {
         )}
       </div>
 
-      {/* Right: Record, Save/Load, Shortcuts, Export CTA */}
+      {/* Right: Mobile View, Record, Save/Load, Shortcuts, Export CTA */}
       <div className="flex items-center gap-1.5">
+        {onSwitchMobile && (
+          <button
+            onClick={onSwitchMobile}
+            title="Switch to CapCut Mobile UI"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-[#1d1d27] hover:bg-[#272736] text-[#00e5d4] border border-[#00e5d4]/30 transition cursor-pointer"
+          >
+            <Smartphone className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Mobile UI</span>
+          </button>
+        )}
         <button
           onClick={() => setRecorderModalOpen(true)}
           title="Record Screen, Webcam or Voiceover"

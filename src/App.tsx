@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { TopBar } from './components/TopBar';
 import { LeftPanel } from './components/LeftPanel';
 import { PreviewPlayer } from './components/PreviewPlayer';
 import { InspectorPanel } from './components/InspectorPanel';
 import { Timeline } from './components/Timeline';
+import { MobileWorkspace } from './components/MobileWorkspace';
 import { ExportModal } from './components/ExportModal';
 import { RecorderModal } from './components/RecorderModal';
 import { ShortcutsModal } from './components/ShortcutsModal';
@@ -11,6 +12,18 @@ import { useEditorStore } from './store/useEditorStore';
 
 export const App: React.FC = () => {
   const toastMessage = useEditorStore((s) => s.toastMessage);
+  const [viewMode, setViewMode] = useState<'auto' | 'mobile' | 'desktop'>('auto');
+  const [isNarrow, setIsNarrow] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 900 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsNarrow(window.innerWidth < 900);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const showMobile = viewMode === 'mobile' || (viewMode === 'auto' && isNarrow);
 
   // Global keyboard shortcuts (CapCut standard bindings)
   useEffect(() => {
@@ -99,18 +112,20 @@ export const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#0e0e11] text-[#ececf1] overflow-hidden">
-      <TopBar />
-
-      {/* Upper Workspace: Left Library | Center Preview | Right Inspector */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
-        <LeftPanel />
-        <PreviewPlayer />
-        <InspectorPanel />
-      </div>
-
-      {/* Bottom Multi-Track Timeline */}
-      <Timeline />
+    <div className="h-[100dvh] w-screen flex flex-col bg-[#0e0e11] text-[#ececf1] overflow-hidden">
+      {showMobile ? (
+        <MobileWorkspace onSwitchDesktop={() => setViewMode('desktop')} />
+      ) : (
+        <>
+          <TopBar onSwitchMobile={() => setViewMode('mobile')} />
+          <div className="flex-1 flex min-h-0 overflow-hidden">
+            <LeftPanel />
+            <PreviewPlayer />
+            <InspectorPanel />
+          </div>
+          <Timeline />
+        </>
+      )}
 
       {/* Modals */}
       <ExportModal />
@@ -119,7 +134,11 @@ export const App: React.FC = () => {
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-[300px] left-1/2 -translate-x-1/2 z-50 bg-[#1b1b26]/95 border border-[#00e5d4]/50 text-white text-xs font-medium px-4 py-2 rounded-full shadow-2xl backdrop-blur pointer-events-none">
+        <div
+          className={`fixed left-1/2 -translate-x-1/2 z-50 bg-[#1b1b26]/95 border border-[#00e5d4]/50 text-white text-xs font-medium px-4 py-2 rounded-full shadow-2xl backdrop-blur pointer-events-none ${
+            showMobile ? 'top-16' : 'bottom-[300px]'
+          }`}
+        >
           {toastMessage}
         </div>
       )}
