@@ -1,0 +1,73 @@
+name: Build Native Mobile Apps (iOS IPA + Android APK)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install & Build Web Assets
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+      - name: Build Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../CutStudio-Android.apk
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CutStudio-Android-APK
+          path: CutStudio-Android.apk
+
+  build-ios:
+    name: Build iOS IPA (Unsigned for Sideloadly / AltStore / Xcode)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install & Sync iOS
+        run: |
+          npm ci
+          npm run build
+          npx cap sync ios
+      - name: Build Unsigned iOS IPA
+        run: |
+          cd ios/App
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/CutStudio.app
+          zip -qry ../../CutStudio-iOS-unsigned.ipa Payload
+      - name: Upload iOS IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CutStudio-iOS-IPA
+          path: CutStudio-iOS-unsigned.ipa

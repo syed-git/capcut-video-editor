@@ -61,6 +61,7 @@ import { evaluateClipTransformAndColor, renderCompositionFrame } from '../engine
 import { extractWaveformFromBuffer, loadAudioBufferForAsset, timelineAudioPlayer } from '../engine/audioEngine';
 import { getProceduralThumbnail } from '../engine/proceduralMedia';
 import { formatShortTime, uid } from '../utils/time';
+import { isNativeApp, nativeHaptic } from '../utils/nativeBridge';
 
 type MobileSheet =
   | null
@@ -145,10 +146,12 @@ export const MobileWorkspace: React.FC<MobileWorkspaceProps> = ({ onSwitchDeskto
   const fileInputRef = useRef<HTMLInputElement>(null);
   const uploadTargetRef = useRef<'video' | 'overlay' | 'audio'>('video');
 
+  const isNative = isNativeApp();
   const isStandalone =
-    typeof window !== 'undefined' &&
-    (window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true);
+    isNative ||
+    (typeof window !== 'undefined' &&
+      (window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator as unknown as { standalone?: boolean }).standalone === true));
 
   const selectedClip = useMemo(
     () => clips.find((c) => c.id === selectedClipId) ?? null,
@@ -386,6 +389,7 @@ export const MobileWorkspace: React.FC<MobileWorkspaceProps> = ({ onSwitchDeskto
       selectedClip,
       Math.max(0, Math.min(selectedClip.duration, currentTime - selectedClip.startTime))
     );
+    nativeHaptic('medium');
     addOrUpdateKeyframe(selectedClip.id, {
       x: evalNow.transform.x,
       y: evalNow.transform.y,
@@ -436,15 +440,20 @@ export const MobileWorkspace: React.FC<MobileWorkspaceProps> = ({ onSwitchDeskto
           >
             {project.aspectRatio}
           </button>
+          {!isNative && (
+            <button
+              onClick={onSwitchDesktop}
+              title="Switch to Desktop Studio Layout"
+              className="p-1.5 rounded-md bg-[#1c1c26] text-[#9898ad] hover:text-white"
+            >
+              <Monitor className="w-4 h-4" />
+            </button>
+          )}
           <button
-            onClick={onSwitchDesktop}
-            title="Switch to Desktop Studio Layout"
-            className="p-1.5 rounded-md bg-[#1c1c26] text-[#9898ad] hover:text-white"
-          >
-            <Monitor className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => setExportModalOpen(true)}
+            onClick={() => {
+              nativeHaptic('light');
+              setExportModalOpen(true);
+            }}
             className="px-3.5 py-1.5 rounded-full bg-[#00e5d4] active:scale-95 text-[#09090b] text-xs font-extrabold flex items-center gap-1 shadow-md shadow-[#00e5d4]/25"
           >
             <Download className="w-3.5 h-3.5 stroke-[2.5]" />

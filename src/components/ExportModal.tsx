@@ -19,6 +19,7 @@ import {
   triggerDownload,
 } from '../engine/exporter';
 import { formatShortTime } from '../utils/time';
+import { isNativeApp, nativeHaptic, nativeSaveAndShareBlob } from '../utils/nativeBridge';
 
 export const ExportModal: React.FC = () => {
   const {
@@ -333,9 +334,14 @@ export const ExportModal: React.FC = () => {
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+                  {(isNativeApp() || (typeof navigator !== 'undefined' && typeof navigator.share === 'function')) && (
                     <button
                       onClick={async () => {
+                        nativeHaptic('medium');
+                        if (isNativeApp()) {
+                          const ok = await nativeSaveAndShareBlob(result.blob, result.fileName);
+                          if (ok) return;
+                        }
                         try {
                           const file = new File([result.blob], result.fileName, { type: result.mimeType });
                           if (navigator.canShare?.({ files: [file] })) {
@@ -354,11 +360,18 @@ export const ExportModal: React.FC = () => {
                     </button>
                   )}
                   <button
-                    onClick={() => triggerDownload(result.blob, result.fileName)}
+                    onClick={async () => {
+                      nativeHaptic('light');
+                      if (isNativeApp()) {
+                        const ok = await nativeSaveAndShareBlob(result.blob, result.fileName);
+                        if (ok) return;
+                      }
+                      triggerDownload(result.blob, result.fileName);
+                    }}
                     className="flex items-center gap-1.5 px-3 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-[#09090b] text-xs font-bold transition cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    Download
+                    {isNativeApp() ? 'Share / Export' : 'Download'}
                   </button>
                 </div>
               </div>

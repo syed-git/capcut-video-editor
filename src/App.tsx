@@ -9,10 +9,12 @@ import { ExportModal } from './components/ExportModal';
 import { RecorderModal } from './components/RecorderModal';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { useEditorStore } from './store/useEditorStore';
+import { isNativeApp } from './utils/nativeBridge';
 
 export const App: React.FC = () => {
   const toastMessage = useEditorStore((s) => s.toastMessage);
-  const [viewMode, setViewMode] = useState<'auto' | 'mobile' | 'desktop'>('auto');
+  const native = isNativeApp();
+  const [viewMode, setViewMode] = useState<'auto' | 'mobile' | 'desktop'>(native ? 'mobile' : 'auto');
   const [isNarrow, setIsNarrow] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 900 : false
   );
@@ -23,7 +25,7 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const showMobile = viewMode === 'mobile' || (viewMode === 'auto' && isNarrow);
+  const showMobile = native || viewMode === 'mobile' || (viewMode === 'auto' && isNarrow);
 
   // Global keyboard shortcuts (CapCut standard bindings)
   useEffect(() => {
